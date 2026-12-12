@@ -1,0 +1,916 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Can We Stay Together for a Long Time?</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+:root {
+  --purple: #211637;
+  --purple-light: #392653;
+  --pink: #f6c9d9;
+  --pink-dark: #df91b0;
+  --cream: #fff8f0;
+  --text: #34263c;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--purple);
+  color: white;
+  min-height: 100vh;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+}
+
+.screen {
+  display: none;
+  min-height: 100vh;
+  padding: 35px 20px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  animation: fade .6s ease;
+}
+
+.screen.active {
+  display: flex;
+}
+
+@keyframes fade {
+  from {opacity:0; transform:translateY(12px);}
+  to {opacity:1; transform:translateY(0);}
+}
+
+h1, h2 {
+  font-family: 'Playfair Display', serif;
+}
+
+h1 {
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  margin-bottom: 18px;
+}
+
+h2 {
+  font-size: clamp(1.7rem, 4vw, 2.6rem);
+  margin-bottom: 15px;
+}
+
+p {
+  line-height: 1.8;
+  max-width: 680px;
+  margin: 8px auto;
+}
+
+.eyebrow {
+  letter-spacing: 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  opacity: .7;
+  margin-bottom: 18px;
+}
+
+.panel {
+  background: rgba(255,255,255,.09);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 25px;
+  padding: 30px;
+  width: min(680px, 100%);
+  margin: 20px auto;
+  box-shadow: 0 15px 45px rgba(0,0,0,.15);
+}
+
+.btn {
+  padding: 14px 25px;
+  border-radius: 50px;
+  background: var(--pink);
+  color: var(--purple);
+  font-weight: 700;
+  margin: 9px;
+  transition: .2s;
+}
+
+.btn:hover {
+  transform: translateY(-3px);
+  background: white;
+}
+
+.btn-outline {
+  background: transparent;
+  color: white;
+  border: 1px solid rgba(255,255,255,.5);
+}
+
+.options {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.option {
+  width: 100%;
+  padding: 15px;
+  border-radius: 14px;
+  color: white;
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.2);
+  font-size: 15px;
+  transition: .2s;
+}
+
+.option:hover {
+  background: var(--pink);
+  color: var(--purple);
+}
+
+.feedback {
+  min-height: 35px;
+  margin-top: 15px;
+  color: var(--pink);
+  font-weight: 600;
+}
+
+.progress {
+  width: min(500px, 90%);
+  height: 6px;
+  background: rgba(255,255,255,.2);
+  border-radius: 10px;
+  margin: 20px auto;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--pink);
+  transition: .4s;
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(100px, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.game-tile {
+  background: rgba(255,255,255,.12);
+  padding: 20px 12px;
+  border-radius: 16px;
+  font-size: 28px;
+  border: 2px solid transparent;
+  color: white;
+}
+
+.game-tile.selected {
+  border-color: var(--pink);
+  background: rgba(246,201,217,.2);
+}
+
+.game-tile.matched {
+  opacity: .35;
+  pointer-events: none;
+}
+
+.number-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px auto;
+}
+
+.number {
+  background: var(--pink);
+  color: var(--purple);
+  padding: 15px 20px;
+  border-radius: 12px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+input {
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  width: min(260px, 100%);
+  text-align: center;
+  font-size: 18px;
+  margin: 15px;
+  letter-spacing: 4px;
+}
+
+.dark {
+  background: var(--purple);
+}
+
+.pink-screen {
+  background: linear-gradient(135deg, #f9dce7, #fff4e9);
+  color: var(--text);
+}
+
+.pink-screen .panel {
+  background: rgba(255,255,255,.7);
+  border-color: #f1c7d6;
+}
+
+.pink-screen .btn {
+  background: #d98eae;
+  color: white;
+}
+
+.pink-screen .option {
+  background: white;
+  color: var(--text);
+  border-color: #ecc5d5;
+}
+
+.pink-screen .option:hover {
+  background: #f4c4d6;
+}
+
+.pink-screen .feedback {
+  color: #a44e76;
+}
+
+.letter {
+  text-align: left;
+  line-height: 1.9;
+  max-width: 760px;
+  margin: 20px auto;
+  background: white;
+  color: #443447;
+  padding: clamp(22px, 5vw, 45px);
+  border-radius: 22px;
+  box-shadow: 0 15px 45px rgba(100,50,80,.12);
+}
+
+.letter p {
+  margin-bottom: 17px;
+}
+
+.letter-sign {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  color: #bd6f91;
+}
+
+.small {
+  font-size: 13px;
+  opacity: .7;
+}
+
+.heart {
+  color: #d77fa3;
+  font-size: 30px;
+  margin: 10px;
+}
+
+@media(max-width:500px) {
+  .panel {padding: 22px 17px;}
+  .game-grid {gap: 8px;}
+  .game-tile {padding: 17px 8px;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- OPENING -->
+<section class="screen active dark" id="opening">
+  <div class="eyebrow">A little relationship experiment</div>
+  <h1>Can We Stay Together<br>for a Long Time?</h1>
+  <p>A few questions. A few missions. And perhaps a few things you should think about.</p>
+  <div class="panel">
+    <p>Dear Ate Maecy aka Kak Ish,</p>
+    <p>Before you continue, please answer everything honestly.</p>
+    <p class="small">Warning: This experience may cause unnecessary overthinking.</p>
+  </div>
+  <button class="btn" onclick="startGame()">START THE TEST ♡</button>
+</section>
+
+<!-- INTRO -->
+<section class="screen dark" id="intro">
+  <div class="eyebrow">Welcome, participant</div>
+  <h2>Let's see how well you know us.</h2>
+  <div class="panel">
+    <p>This is not an ordinary game.</p>
+    <p>There are four missions waiting for you. Complete every mission to discover what happens next.</p>
+    <p>Don't worry. I promise this is not an actual examination.</p>
+    <p class="heart">♡</p>
+  </div>
+  <button class="btn" onclick="showScreen('game1')">LET'S BEGIN</button>
+</section>
+
+<!-- GAME 1: MATCH OBJECTS TO NUMBERS -->
+<section class="screen dark" id="game1">
+  <div class="eyebrow">Mini-game 01</div>
+  <h2>Match Objects to Numbers</h2>
+  <p>Choose the correct number for each group of objects.</p>
+  <div class="panel">
+    <div id="objectQuestion"></div>
+    <div class="options" id="objectOptions"></div>
+    <div class="feedback" id="objectFeedback"></div>
+  </div>
+  <div class="progress"><div class="progress-fill" id="objectProgress"></div></div>
+</section>
+
+<!-- MISSION 1 -->
+<section class="screen dark" id="mission1">
+  <div class="eyebrow">Mission 01</div>
+  <h1>The Beginning</h1>
+  <div class="panel">
+    <p>Every connection has a beginning.</p>
+    <p>Sometimes we remember the big moments. Sometimes it's the little things that stay with us.</p>
+    <p>Let's see what you think about this.</p>
+  </div>
+  <button class="btn" onclick="startQuestions(1)">ACCEPT MISSION</button>
+</section>
+
+<!-- GAME 2: SHADOW -->
+<section class="screen dark" id="game2">
+  <div class="eyebrow">Mini-game 02</div>
+  <h2>Match the Shadow</h2>
+  <p>Choose the object that matches the shadow.</p>
+  <div class="panel">
+    <div id="shadowQuestion" style="font-size:75px;margin:15px;"></div>
+    <div class="options" id="shadowOptions"></div>
+    <div class="feedback" id="shadowFeedback"></div>
+  </div>
+</section>
+
+<!-- GAME 3: MEMORY -->
+<section class="screen dark" id="game3">
+  <div class="eyebrow">Mini-game 03</div>
+  <h2>Memory Card Game</h2>
+  <p>Find all four matching pairs.</p>
+  <div class="panel">
+    <div class="game-grid" id="memoryGrid"></div>
+    <div class="feedback" id="memoryFeedback">Find the matching pairs!</div>
+  </div>
+  <button class="btn" id="memoryNext" style="display:none" onclick="showScreen('mission2')">CONTINUE</button>
+</section>
+
+<!-- MISSION 2 -->
+<section class="screen dark" id="mission2">
+  <div class="eyebrow">Mission 02</div>
+  <h1>What If?</h1>
+  <div class="panel">
+    <p>Things change. People grow. Life gets busy.</p>
+    <p>But what happens when the things we are used to begin to change?</p>
+    <p>Think carefully before answering.</p>
+  </div>
+  <button class="btn" onclick="startQuestions(2)">CONTINUE</button>
+</section>
+
+<!-- GAME 4: ODD ONE OUT -->
+<section class="screen dark" id="game4">
+  <div class="eyebrow">Mini-game 04</div>
+  <h2>Find the Odd One Out</h2>
+  <p>One item doesn't belong. Can you find it?</p>
+  <div class="panel">
+    <div id="oddQuestion" style="font-size:40px;margin:20px;"></div>
+    <div class="options" id="oddOptions"></div>
+    <div class="feedback" id="oddFeedback"></div>
+  </div>
+</section>
+
+<!-- GAME 5: ARRANGE NUMBERS -->
+<section class="screen dark" id="game5">
+  <div class="eyebrow">Mini-game 05</div>
+  <h2>Arrange the Numbers</h2>
+  <p>Tap the numbers in ascending order, from smallest to largest.</p>
+  <div class="panel">
+    <div class="number-row" id="numberChoices"></div>
+    <div class="feedback" id="numberFeedback"></div>
+  </div>
+</section>
+
+<!-- MISSION 3 -->
+<section class="screen dark" id="mission3">
+  <div class="eyebrow">Mission 03</div>
+  <h1>The Uncomfortable Questions</h1>
+  <div class="panel">
+    <p>Okay. Enough playing around.</p>
+    <p>Some questions are not easy to answer.</p>
+    <p>But if we want to understand each other, perhaps we should ask them anyway.</p>
+    <p class="heart">♡</p>
+  </div>
+  <button class="btn" onclick="startQuestions(3)">I'M READY</button>
+</section>
+
+<!-- GAME 6: UNLOCK CODE -->
+<section class="screen dark" id="game6">
+  <div class="eyebrow">Mini-game 06</div>
+  <h2>Unlock the Code</h2>
+  <p>Enter the secret four-digit code to unlock the final mission.</p>
+  <div class="panel">
+    <p>Hint: A special date connected to Timmy.</p>
+    <input id="secretCode" type="password" maxlength="4" placeholder="••••">
+    <br>
+    <button class="btn" onclick="checkCode()">UNLOCK</button>
+    <div class="feedback" id="codeFeedback"></div>
+  </div>
+</section>
+
+<!-- MISSION 4 -->
+<section class="screen dark" id="mission4">
+  <div class="eyebrow">Mission 04</div>
+  <h1>The Final Question</h1>
+  <div class="panel">
+    <p>You have completed almost everything.</p>
+    <p>There is only one question left.</p>
+    <p>And perhaps this one matters more than all the others.</p>
+  </div>
+  <button class="btn" onclick="startQuestions(4)">FACE THE FINAL QUESTION</button>
+</section>
+
+<!-- QUESTION SCREEN -->
+<section class="screen dark" id="questionScreen">
+  <div class="eyebrow" id="questionMission"></div>
+  <h2 id="questionTitle">A question for you...</h2>
+  <div class="progress"><div class="progress-fill" id="questionProgress"></div></div>
+  <div class="panel">
+    <p id="questionText"></p>
+    <div class="options" id="questionOptions"></div>
+    <div class="feedback" id="questionFeedback"></div>
+  </div>
+</section>
+
+<!-- SYSTEM INTERRUPTION -->
+<section class="screen dark" id="interruption">
+  <div class="eyebrow">SYSTEM ALERT</div>
+  <h1>WAIT A MINUTE...</h1>
+  <div class="panel">
+    <p>The system has detected excessive overthinking.</p>
+    <br>
+    <p><strong>Possible causes:</strong></p>
+    <p>• Suspicious questions</p>
+    <p>• Unnecessary worries</p>
+    <p>• Too much analysing</p>
+    <p>• One very dramatic Timmy</p>
+    <br>
+    <p>System status: Something is not quite right...</p>
+  </div>
+  <button class="btn" onclick="showScreen('reveal')">WHAT IS HAPPENING?</button>
+</section>
+
+<!-- BIRTHDAY REVEAL -->
+<section class="screen pink-screen" id="reveal">
+  <div class="eyebrow">SURPRISE UNLOCKED</div>
+  <h1>HAPPY BIRTHDAY!</h1>
+  <h2>Ate Maecy aka Kak Ish ♡</h2>
+  <div class="panel">
+    <p>HAHAHAHA. Did you really think I was going to make you overthink for no reason?</p>
+    <p>Another year of being shorter, weak, a coward and STILL rich.</p>
+    <p>How are you managing all four?</p>
+    <p class="heart">♡</p>
+    <p>Anyway, today is all about you.</p>
+    <p>And I actually have something to say.</p>
+  </div>
+  <button class="btn" onclick="showScreen('birthdayWish')">OPEN YOUR BIRTHDAY WISH ♡</button>
+</section>
+
+<!-- BIRTHDAY WISH -->
+<section class="screen pink-screen" id="birthdayWish">
+  <div class="eyebrow">A little letter from Timmy</div>
+  <h1>For You, Kak Ish ♡</h1>
+
+  <div class="letter">
+
+    <p>First of all, HAPPY BIRTHDAY to my favourite rich person!</p>
+
+    <p>Congratulations on surviving another year of being short, weak, a coward and, unfortunately, having Timmy as your personal bully. HAHAHA. I hope you know that your title as my favourite rich person is still safe. For now.</p>
+
+    <p>Jokes aside, I'm genuinely grateful to have you in my life. Thank you for being someone I can laugh with, annoy, tease, talk to and share all kinds of random little moments with. Sometimes the smallest conversations become the memories I end up appreciating the most. I hope we get to make many more of those.</p>
+
+    <p>There is something I want to be honest about, too. Sometimes when I go quiet, it isn't because I dislike you or because I don't want to talk to you. Sometimes I stop myself because I feel like I might be asking too much, being too demanding, or pushing you to do things my way. I sometimes have this picture in my head of how I want things to be, or how I think you should do certain things, even when I know they may not be things you actually want. And when I realise that I might be doing that, I feel bad about myself, so I choose to be quiet instead.</p>
+
+    <p>I remember you once said that you wanted someone who could accept you just as you are. I haven't forgotten that. I know I don't always get it right, and sometimes my expectations might make you feel like you have to change to make me happy. That isn't what I want you to feel. I may be happy when you do something I've asked for, but I also want you to be comfortable being yourself. If you don't want to do something, you can tell me. I don't want you to feel forced. I'll leave that choice to you, genuinely. It's up to you what you want to do, and I will try to respect that.</p>
+
+    <p>And if life ever brings someone new into your life, I hope you won't feel that you have to hide it from me. Just give me a few hints so I can catch up, okay? HAHAHA. More seriously, I hope we can always be honest with each other. Please don't twist stories or hide things just because you're worried about how I might react. It's not that I don't trust you. Sometimes I just don't know how to explain what I feel, and honesty helps me feel that we understand each other.</p>
+
+    <p>I'm sorry for the times I've said or done things that hurt you, annoyed you, or made you feel uncomfortable. I know I can be a lot sometimes. I never want my teasing or expectations to make you feel less appreciated. Even when I don't express it properly, I do care.</p>
+
+    <p>I don't know what the future will look like, or how busy life will get, but I hope we can keep choosing to stay in each other's lives. We don't have to talk every second or agree on everything. I just hope that even as things change, we can still find our way back to our silly conversations, our jokes and the kind of bond that feels like ours.</p>
+
+    <p>On your birthday, I wish you genuine happiness, good health, peace of mind, courage, success and all the little things your heart has been quietly hoping for. I hope you meet people who appreciate you, accept you and make you feel loved without having to pretend to be someone else. I hope life is gentle with you, and when it isn't, I hope you always find the strength to get through it.</p>
+
+    <p>Thank you for being you, even when you're stubborn, dramatic, short and a certified coward. Please keep laughing, keep shining and keep being wonderfully annoying.</p>
+
+    <p>And one more thing: I hope we really can stay together for a long, long time. Not because we have to, but because we both want to.</p>
+
+    <p>Stay rich, stay happy, stay healthy and PLEASE try not to be a coward this year.</p>
+
+    <p>Love you lots, Kak Ish. ♡</p>
+
+    <p class="letter-sign">— Timmy</p>
+
+  </div>
+
+  <button class="btn" onclick="showScreen('ending')">ONE LAST THING ♡</button>
+</section>
+
+<!-- ENDING -->
+<section class="screen pink-screen" id="ending">
+  <div class="eyebrow">End of the experience</div>
+  <h1>That's All, Kak Ish ♡</h1>
+  <div class="panel">
+    <p>Thank you for completing all the missions.</p>
+    <p>I hope you smiled, laughed and maybe overthought a little.</p>
+    <p>Here's to more memories, more nonsense, more teasing and hopefully many more birthdays together.</p>
+    <h2 style="margin-top:25px;">Stay with me for a long time, okay?</h2>
+    <p class="heart">♡ ♡ ♡</p>
+    <p><strong>HAPPY BIRTHDAY ONCE AGAIN!</strong></p>
+    <p>From your favourite bully,<br>Timmy.</p>
+  </div>
+  <button class="btn" onclick="location.reload()">PLAY AGAIN</button>
+</section>
+
+<script>
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function startGame() {
+  showScreen('intro');
+}
+
+/* MINI GAME 1: MATCH OBJECTS TO NUMBERS */
+const objectRounds = [
+  {emoji:'🍎 🍎 🍎', answer:3, choices:[2,3,4]},
+  {emoji:'⭐ ⭐ ⭐ ⭐ ⭐', answer:5, choices:[4,5,6]},
+  {emoji:'🧸 🧸', answer:2, choices:[1,2,3]},
+  {emoji:'🌸 🌸 🌸 🌸', answer:4, choices:[3,4,5]}
+];
+
+let objectIndex = 0;
+
+function loadObjectGame() {
+  const q = objectRounds[objectIndex];
+  document.getElementById('objectQuestion').innerHTML =
+    `<div style="font-size:45px">${q.emoji}</div><p>How many objects are there?</p>`;
+
+  document.getElementById('objectOptions').innerHTML = q.choices.map(n =>
+    `<button class="option" onclick="answerObject(${n})">${n}</button>`
+  ).join('');
+
+  document.getElementById('objectProgress').style.width =
+    (objectIndex/objectRounds.length*100)+'%';
+}
+
+function answerObject(n) {
+  const q = objectRounds[objectIndex];
+  if(n !== q.answer) {
+    document.getElementById('objectFeedback').textContent = 'Not quite! Try again.';
+    return;
+  }
+
+  objectIndex++;
+  if(objectIndex >= objectRounds.length) {
+    showScreen('mission1');
+  } else {
+    document.getElementById('objectFeedback').textContent = 'Correct! Next one...';
+    setTimeout(loadObjectGame,650);
+  }
+}
+
+/* QUESTIONS / MISSIONS */
+const missionQuestions = {
+  1: [
+    {
+      q:"When you think about our bond, what do you appreciate the most?",
+      a:["The random conversations and silly moments","The teasing and jokes","The fact that we can be ourselves","All of the above"]
+    },
+    {
+      q:"Do you think small moments can become meaningful memories?",
+      a:["Definitely","Sometimes","I never really thought about it","Why is this question so deep?"]
+    },
+    {
+      q:"If you could describe our bond in one word, what would it be?",
+      a:["Unpredictable","Comfortable","Chaotic","Special"]
+    }
+  ],
+  2: [
+    {
+      q:"What if one day we become too busy to talk as often as we do now?",
+      a:["We will find time eventually","Things might change, and that's okay","I would miss our conversations","Why are you asking me this?"]
+    },
+    {
+      q:"What if we start having different interests and preferences?",
+      a:["We can still respect each other","We can try new things together","We don't have to like everything equally","I hope we don't drift apart"]
+    },
+    {
+      q:"What if one of us makes a new close friend?",
+      a:["That's completely normal","We should still make time for each other","As long as we remain honest","Wait... is this a warning?"]
+    }
+  ],
+  3: [
+    {
+      q:"Do you ever feel like you have to change something about yourself to make someone happy?",
+      a:["Yes, sometimes","No, I prefer being myself","It depends on the situation","That's a difficult question"]
+    },
+    {
+      q:"If something I do makes you uncomfortable, would you tell me honestly?",
+      a:["Yes, I would tell you","I might need some time","I would rather avoid an argument","I hope you would understand"]
+    },
+    {
+      q:"Do you think honesty is more important than pretending everything is okay?",
+      a:["Absolutely","Yes, even if it's uncomfortable","It depends on the situation","I don't know how to answer this"]
+    },
+    {
+      q:"If I sometimes become quiet, what would you think?",
+      a:["Maybe you need some space","Maybe something is bothering you","I would ask if you're okay","I might overthink too"]
+    }
+  ],
+  4: [
+    {
+      q:"After everything changes in life, do you still want us to remain part of each other's lives?",
+      a:["Of course","I hope so","As long as we both want to","Why does this feel like a serious interview?"]
+    }
+  ]
+};
+
+let currentMission = 1;
+let questionIndex = 0;
+
+function startQuestions(mission) {
+  currentMission = mission;
+  questionIndex = 0;
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const questions = missionQuestions[currentMission];
+  const q = questions[questionIndex];
+
+  document.getElementById('questionMission').textContent =
+    'MISSION 0'+currentMission;
+
+  document.getElementById('questionTitle').textContent =
+    'Question '+(questionIndex+1);
+
+  document.getElementById('questionText').textContent = q.q;
+
+  document.getElementById('questionProgress').style.width =
+    ((questionIndex/questions.length)*100)+'%';
+
+  document.getElementById('questionFeedback').textContent = '';
+
+  document.getElementById('questionOptions').innerHTML = q.a.map((answer,i) =>
+    `<button class="option" onclick="answerQuestion(${i})">${answer}</button>`
+  ).join('');
+
+  showScreen('questionScreen');
+}
+
+function answerQuestion(index) {
+  const feedbacks = [
+    "Interesting answer. Noted.",
+    "Hmm... I see.",
+    "Okay, that's something to think about.",
+    "Your answer has been recorded. Don't overthink it."
+  ];
+
+  document.getElementById('questionFeedback').textContent =
+    feedbacks[index % feedbacks.length];
+
+  setTimeout(() => {
+    questionIndex++;
+
+    if(questionIndex < missionQuestions[currentMission].length) {
+      loadQuestion();
+    } else {
+      finishMission();
+    }
+  },900);
+}
+
+function finishMission() {
+  if(currentMission === 1) {
+    showScreen('game2');
+    loadShadowGame();
+  } else if(currentMission === 2) {
+    showScreen('game4');
+    loadOddGame();
+  } else if(currentMission === 3) {
+    showScreen('game6');
+  } else {
+    showScreen('interruption');
+  }
+}
+
+/* MINI GAME 2: MATCH THE SHADOW */
+const shadowRounds = [
+  {shadow:'🍎', choices:['🍎','🌙','🐱'], answer:'🍎'},
+  {shadow:'🌙', choices:['⭐','🌙','🌸'], answer:'🌙'},
+  {shadow:'🐱', choices:['🐶','🐱','🧸'], answer:'🐱'}
+];
+
+let shadowIndex = 0;
+
+function loadShadowGame() {
+  const q = shadowRounds[shadowIndex];
+
+  document.getElementById('shadowQuestion').textContent = '⬛';
+  document.getElementById('shadowOptions').innerHTML = q.choices.map(c =>
+    `<button class="option" onclick="answerShadow('${c}')">${c}</button>`
+  ).join('');
+}
+
+function answerShadow(choice) {
+  if(choice !== shadowRounds[shadowIndex].answer) {
+    document.getElementById('shadowFeedback').textContent = 'Try again!';
+    return;
+  }
+
+  shadowIndex++;
+  if(shadowIndex >= shadowRounds.length) {
+    showScreen('game3');
+    setupMemory();
+  } else {
+    document.getElementById('shadowFeedback').textContent = 'Correct!';
+    setTimeout(loadShadowGame,650);
+  }
+}
+
+/* MINI GAME 3: MEMORY CARD GAME */
+let memoryValues = [];
+let memoryFirst = null;
+let memoryLock = false;
+let memoryMatched = 0;
+
+function setupMemory() {
+  memoryValues = ['🍎','🍎','⭐','⭐','🌸','🌸','🧸','🧸']
+    .sort(() => Math.random()-.5);
+
+  memoryFirst = null;
+  memoryLock = false;
+  memoryMatched = 0;
+
+  document.getElementById('memoryFeedback').textContent =
+    'Find the matching pairs!';
+
+  document.getElementById('memoryNext').style.display = 'none';
+
+  document.getElementById('memoryGrid').innerHTML =
+    memoryValues.map((v,i) =>
+      `<button class="game-tile" id="card${i}" onclick="flipCard(${i})">?</button>`
+    ).join('');
+}
+
+function flipCard(i) {
+  if(memoryLock) return;
+
+  const card = document.getElementById('card'+i);
+  if(card.classList.contains('matched') || card.textContent !== '?') return;
+
+  card.textContent = memoryValues[i];
+
+  if(memoryFirst === null) {
+    memoryFirst = i;
+    return;
+  }
+
+  if(memoryValues[memoryFirst] === memoryValues[i]) {
+    document.getElementById('card'+memoryFirst).classList.add('matched');
+    card.classList.add('matched');
+    memoryMatched += 2;
+    memoryFirst = null;
+
+    if(memoryMatched === 8) {
+      document.getElementById('memoryFeedback').textContent =
+        'Well done! All pairs matched.';
+      document.getElementById('memoryNext').style.display = 'inline-block';
+    }
+  } else {
+    memoryLock = true;
+    const first = memoryFirst;
+    memoryFirst = null;
+
+    setTimeout(() => {
+      document.getElementById('card'+first).textContent = '?';
+      card.textContent = '?';
+      memoryLock = false;
+    },800);
+  }
+}
+
+/* MINI GAME 4: FIND THE ODD ONE OUT */
+const oddRounds = [
+  {items:['🍎','🍎','🍎','🍌'], answer:3},
+  {items:['🐱','🐱','🐶','🐱'], answer:2},
+  {items:['⭐','⭐','🌙','⭐'], answer:2}
+];
+
+let oddIndex = 0;
+
+function loadOddGame() {
+  const q = oddRounds[oddIndex];
+
+  document.getElementById('oddQuestion').textContent =
+    q.items.join('   ');
+
+  document.getElementById('oddOptions').innerHTML =
+    q.items.map((item,i) =>
+      `<button class="option" onclick="answerOdd(${i})">Option ${i+1} — ${item}</button>`
+    ).join('');
+}
+
+function answerOdd(i) {
+  if(i !== oddRounds[oddIndex].answer) {
+    document.getElementById('oddFeedback').textContent =
+      'Not that one! Look carefully.';
+    return;
+  }
+
+  oddIndex++;
+  if(oddIndex >= oddRounds.length) {
+    showScreen('game5');
+    setupNumbers();
+  } else {
+    document.getElementById('oddFeedback').textContent = 'Correct!';
+    setTimeout(loadOddGame,650);
+  }
+}
+
+/* MINI GAME 5: ARRANGE NUMBERS */
+let numberSequence = [];
+let nextNumber = 1;
+
+function setupNumbers() {
+  numberSequence = [3,1,5,2,4].sort(() => Math.random()-.5);
+  nextNumber = 1;
+
+  document.getElementById('numberFeedback').textContent =
+    'Start with number 1!';
+
+  renderNumbers();
+}
+
+function renderNumbers() {
+  document.getElementById('numberChoices').innerHTML =
+    numberSequence.map(n =>
+      `<button class="number" onclick="chooseNumber(${n},this)">${n}</button>`
+    ).join('');
+}
+
+function chooseNumber(n,button) {
+  if(n !== nextNumber) {
+    document.getElementById('numberFeedback').textContent =
+      'Wrong order! Try again.';
+    return;
+  }
+
+  button.disabled = true;
+  button.style.opacity = '.3';
+  nextNumber++;
+
+  if(nextNumber === 6) {
+    document.getElementById('numberFeedback').textContent =
+      'Perfect! You got them all in order.';
+    setTimeout(() => showScreen('mission3'),700);
+  } else {
+    document.getElementById('numberFeedback').textContent =
+      'Good! Now choose '+nextNumber+'.';
+  }
+}
+
+/* MINI GAME 6: UNLOCK THE CODE */
+function checkCode() {
+  const code = document.getElementById('secretCode').value;
+
+  if(code === '1809') {
+    document.getElementById('codeFeedback').textContent =
+      'Access granted! Final mission unlocked.';
+    setTimeout(() => showScreen('mission4'),800);
+  } else {
+    document.getElementById('codeFeedback').textContent =
+      'Incorrect code. Think again!';
+  }
+}
+
+/* INITIALISE */
+loadObjectGame();
+
+</script>
+
+</body>
+</html>
